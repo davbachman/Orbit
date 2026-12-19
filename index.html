@@ -33,13 +33,16 @@ h1 svg{color:var(--orange);width:33px;height:33px;stroke-width:2.8}
 .tabs button[aria-pressed=true]{background:#323338;color:white;border-color:#ffffff0d;box-shadow:0 1px 4px #0003}
 .tabs button:hover{color:white}
 main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,2.5svh,32px);padding:28px 0 10px}
-#stage{display:grid;place-items:center;width:100%;height:var(--size);--size:clamp(282px,min(94vw,calc(90svh - 195px - env(safe-area-inset-top) - env(safe-area-inset-bottom))),810px)}
+#stage{display:grid;place-items:center;width:100%;height:var(--size);--size:clamp(282px,min(94vw,calc(90svh - 219px - env(safe-area-inset-top) - env(safe-area-inset-bottom))),810px)}
 #dial{position:relative;width:var(--size);height:var(--size);display:grid;place-items:center;isolation:isolate}
 #dial>svg{width:100%;height:100%;position:absolute;z-index:-1;overflow:visible;stroke:none}
 #disk{width:81%;height:81%;border-radius:50%;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 0 0 1px #ffffff28,0 0 44px #529df710,0 16px 48px #0003}
 #disk:active{cursor:grabbing}
 #strip{max-width:min(90vw,1400px);max-height:86%;width:auto;height:auto;box-shadow:0 12px 55px #0005;border-radius:8px}
-.caption{display:flex;align-items:center;justify-content:center;gap:11px;color:var(--muted);font-size:13px;min-height:20px;letter-spacing:.05px}
+.caption{display:flex;align-items:center;justify-content:center;gap:11px;color:var(--muted);font-size:13px;min-height:44px;letter-spacing:.05px}
+#flip{min-height:44px;padding:0 16px;margin-left:5px;color:white}
+#flip[aria-pressed=true]{color:var(--orange);background:#ff793f17;border-color:#ff793f80}
+#source:empty{display:none}
 #hint{display:flex;align-items:center;gap:7px}
 #hint svg{width:18px;height:18px}
 #source:not(:empty)+#hint:before{content:"";display:block;width:3px;height:3px;background:#67696f;border-radius:10px;margin-right:4px}
@@ -81,16 +84,16 @@ header{grid-template-columns:1fr auto;padding:calc(12px + env(safe-area-inset-to
 h1{font-size:23px;gap:8px}h1 svg{width:29px;height:29px}
 .tabs{grid-area:2/1/3/3}
 .tools{gap:5px}.small{padding:0 14px}
-#stage{--size:clamp(270px,min(95vw,calc(100svh - 284px - env(safe-area-inset-top) - env(safe-area-inset-bottom))),600px)}
+#stage{--size:clamp(246px,min(95vw,calc(100svh - 308px - env(safe-area-inset-top) - env(safe-area-inset-bottom))),600px)}
 main{padding:12px 0 4px;gap:clamp(17px,4svh,40px)}
 footer{gap:10px;padding:14px 16px calc(clamp(22px,5svh,55px) + env(safe-area-inset-bottom))}
 footer button{padding:0 10px;flex:1;max-width:195px;font-size:15px;gap:8px}
 }
-@media(max-width:365px){footer button{font-size:14px;gap:6px;padding:0 5px}}
+@media(max-width:365px){footer button{font-size:14px;gap:6px;padding:0 5px}.caption{gap:6px;font-size:12px}#flip{padding:0 11px}}
 @media(max-height:580px) and (orientation:landscape){
 header{padding:6px 14px;display:flex;justify-content:space-between}
 #app{display:grid;grid-template-columns:1fr 33%;grid-template-rows:auto 1fr}
-header{grid-column:1/-1}main{padding:6px 0;gap:5px}#stage{--size:min(62vw,calc(100svh - 100px))}
+header{grid-column:1/-1}main{padding:6px 0;gap:5px}#stage{--size:min(62vw,calc(100svh - 124px))}
 footer{flex-direction:column;justify-content:center;padding:10px 12px 10px 0}
 footer button{width:100%;padding:0 6px;flex:none;font-size:14px}
 #strip{max-width:61vw}.camfoot{gap:6px}#guide{padding:5px 10px}#sight{top:40%}
@@ -124,7 +127,9 @@ footer button{width:100%;padding:0 6px;flex:none;font-size:14px}
 </div>
 <canvas id="strip" width="1" height="1" aria-label="Flat panorama" hidden></canvas>
 </div>
-<div class="caption"><span id="source">Sample photo</span><span id="hint"><svg viewBox="0 0 24 24"><path d="M7 17c-3-.9-5-2.3-5-4 0-2.8 4.5-5 10-5s10 2.2 10 5c0 2.4-3.6 4.4-8.4 4.9M16.5 14.6l-3.4 3.3 3.4 3"/></svg>Drag to rotate</span></div>
+<div class="caption"><span id="source">Sample photo</span><span id="hint"><svg viewBox="0 0 24 24"><path d="M7 17c-3-.9-5-2.3-5-4 0-2.8 4.5-5 10-5s10 2.2 10 5c0 2.4-3.6 4.4-8.4 4.9M16.5 14.6l-3.4 3.3 3.4 3"/></svg>Drag to rotate</span>
+<button id="flip" class="small" aria-pressed="false" title="Flip the top edge to the center"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 19V4m-4 4 4-4 4 4m6-3v15m-4-4 4 4 4-4"/></svg>Flip</button>
+</div>
 </main>
 <footer>
 <button class="primary" id="open"><svg><use href="#camera"/></svg>Open camera</button>
@@ -151,7 +156,7 @@ const $ = id => document.getElementById(id);
 const disk=$('disk'), strip=$('strip'), video=$('video'), modal=$('modal');
 const TAU=2*Math.PI, rad=Math.PI/180;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
-let rotation=0, sample=true, exporting=false;
+let rotation=0, sample=true, exporting=false, flipped=false;
 function drawScale(){
   let svg='<circle r="250" fill="none" stroke="#ffffff38" stroke-width=".8"/>';
   for(let i=0;i<360;i+=2){
@@ -170,6 +175,7 @@ function view(flat){
   $('dial').hidden=flat;
   strip.hidden=!flat;
   $('hint').hidden=flat;
+  $('flip').hidden=flat;
   $('diskTab').setAttribute('aria-pressed',String(!flat));
   $('panoTab').setAttribute('aria-pressed',String(flat));
   $('source').textContent=sample?'Sample photo':flat?strip.width+' × '+strip.height+' px':'';
@@ -216,7 +222,7 @@ modal.onclick=e=>{if(e.target===modal){
 $('help').onclick=()=>message('How it works',`
 <ol><li><strong>Open the camera</strong> on your phone and allow camera and motion access. Hold the phone upright and level.</li>
 <li><strong>Start the sweep.</strong> Turn slowly to the right in place, keeping the lens over the same spot. The camera records a narrow strip as you turn and stops after one full circle.</li>
-<li><strong>Explore your disk.</strong> The bottom edge meets at the center and the top forms the rim. Drag to rotate, switch to Panorama to see the flat photo, or save either view.</li></ol>
+<li><strong>Explore your disk.</strong> Tap Flip to move the top edge to the center. Tap again to bring the bottom edge back to the center. Drag to rotate, switch to Panorama to see the flat photo, or save either view.</li></ol>
 <p>You can also import a panorama from Photos. A full circle gives the smoothest join.</p>
 <p class="note">Use an HTTPS page for live capture. Images stay on this device. Save your work before replacing it or closing this page. The sample landscape is AI-generated.</p>`);
 function error(title,text){
@@ -234,7 +240,7 @@ function canvas(w,h){
   c.width=w;c.height=h;return c;
 }
 // Inverse polar mapping. Interpolate across adjacent columns, wrapping at the seam.
-function project(src,diameter){
+function project(src,diameter,topAtCenter){
   const w=src.width,h=src.height,R=diameter/2;
   const pixels=src.getContext('2d').getImageData(0,0,w,h).data;
   const out=canvas(diameter,diameter),ctx=out.getContext('2d');
@@ -245,7 +251,8 @@ function project(src,diameter){
       const dx=x+.5-R,r=Math.sqrt(dx*dx+dy*dy);
       if(r>R+.5)continue;
       const u=(Math.atan2(dx,-dy)/TAU+.5)*w;
-      const v=Math.max(0,(1-r/R)*(h-1));
+      const radius=Math.min(1,r/R);
+      const v=(topAtCenter?radius:1-radius)*(h-1);
       const col=Math.floor(u),row=Math.floor(v),fx=u-col,fy=v-row;
       const a=(row*w+col%w)*4,b=(row*w+(col+1)%w)*4;
       const down=row<h-1?w*4:0,offset=(y*diameter+x)*4;
@@ -267,11 +274,24 @@ function replace(c,src){
 }
 function display(src,isSample=false){
   const diameter=isSample?1200:clamp(Math.round(Math.max(src.width/Math.PI,src.height*1.5)),720,2048);
-  const mapped=project(src,diameter);
+  const mapped=project(src,diameter,flipped);
   replace(strip,src);
   replace(disk,mapped);
   sample=isSample;rotate(0);view(false);
 }
+$('flip').onclick=async()=>{
+  const button=$('flip');
+  button.disabled=true;
+  loading('Flipping disk…');
+  try{
+    await paint();
+    replace(disk,project(strip,disk.width,!flipped));
+    flipped=!flipped;
+    button.setAttribute('aria-pressed',String(flipped));
+    button.title=flipped?'Flip the bottom edge to the center':'Flip the top edge to the center';
+  }catch(e){message('Couldn’t flip disk','<p>Free some memory and try again.</p>')}
+  finally{loading();button.disabled=false}
+};
 async function loadPhoto(url,isSample=false){
   loading('Mapping panorama…');
   try{
